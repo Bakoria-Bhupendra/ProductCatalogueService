@@ -1,7 +1,10 @@
 package com.pcservice.productcatalogueservice.Controllers;
 
-import com.pcservice.productcatalogueservice.dtos.ProductRequestDTO;
-import com.pcservice.productcatalogueservice.dtos.ProductResponseDTO;
+import com.pcservice.productcatalogueservice.Models.Product;
+import com.pcservice.productcatalogueservice.Services.IProductService;
+import com.pcservice.productcatalogueservice.dtos.ProductDTO;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,22 +18,40 @@ public class ProductController {
     3. Get all products (/products) GET
      */
 
+    IProductService productService;
+
+    //Constructor injection for the service, which means that the service will be injected into the controller when the controller is created, and we can use the service in the controller methods
+
+    public ProductController(IProductService productService) {
+        this.productService = productService;
+    }
+
+
+
     @PostMapping("/products") //Mapping Spring boot automatically with endpoints
-    ProductResponseDTO createProduct(@RequestBody ProductRequestDTO product) { // @RequestBody to map the request body to the ProductRequestDTO object
-         ProductResponseDTO productResponseDTO = new ProductResponseDTO();
+    ProductDTO createProduct(@RequestBody ProductDTO product) { // @RequestBody to map the request body to the ProductRequestDTO object
+         ProductDTO productResponseDTO = new ProductDTO();
         return productResponseDTO;
     }
 
     @GetMapping("/products/{id}")
-    ProductResponseDTO getProductById(@PathVariable("id") Long id) { // @PathVariable to map the id from the URL to the method parameter
-        ProductResponseDTO productResponseDTO = new ProductResponseDTO();
-        return productResponseDTO;
+    ResponseEntity<ProductDTO>  getProductById(@PathVariable("id") Long id) { // @PathVariable to map the id from the URL to the method parameter
+        if (id < 1) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        ProductDTO productResponseDTO = new ProductDTO();
+        Product product = productService.getProductById(id);
+        if (product == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        ProductDTO productDTO =  product.from(product);
+        return new ResponseEntity<>(productDTO, HttpStatus.OK);
     }
 
 
     @GetMapping("/products")
-    List<ProductResponseDTO> getAllProducts() {
-        List<ProductResponseDTO> products = null;
+    List<ProductDTO> getAllProducts() {
+        List<ProductDTO> products = null;
         return products;
     }
 
